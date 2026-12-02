@@ -62,15 +62,21 @@
 
 ```
 itmo-text-analysis/
-├── README.md            ← этот файл
-├── tasks/               ← формулировки заданий
-│   ├── lab1.md … lab4.md
+├── README.md                  ← этот файл
+├── tasks/                     ← формулировки заданий (lab1.md … lab4.md)
+├── data/                      ← в .gitignore
+│   ├── raw/emails.csv         ← исходный датасет (скачивает лабораторная №1)
+│   └── processed/enron_split.pkl  ← очищенный корпус + разметка POI + разбиение train/test
 └── labs/
-    └── lab1/
-        ├── notebook.ipynb   ← решение
-        ├── README.md        ← ход мыслей и выводы
+    ├── lab1/
+    │   ├── README.md          ← ход мыслей и выводы
+    │   ├── requirements.txt
+    │   └── source/notebook.ipynb
+    └── lab2/
+        ├── README.md
         ├── requirements.txt
-        └── data/            ← emails.csv (в .gitignore)
+        ├── source/notebook.ipynb
+        └── output/            ← схемы зависимостей, графики, ручная оценка анафоры
 ```
 
 ## Запуск
@@ -79,13 +85,16 @@ itmo-text-analysis/
 git clone <repo-url> && cd itmo-text-analysis
 python -m venv .venv && source .venv/bin/activate
 
-# датасет: скачать архив с Kaggle вручную или через Kaggle CLI (нужен ~/.kaggle/kaggle.json)
-pip install kaggle
-kaggle datasets download -d wcukierski/enron-email-dataset -p labs/lab1/data --unzip
+# Лабораторная №1: сама скачивает датасет через kagglehub в data/raw/
+# и сохраняет data/processed/enron_split.pkl для остальных работ
+pip install -r labs/lab1/requirements.txt
+jupyter notebook labs/lab1/source/notebook.ipynb
 
-cd labs/lab1
-pip install -r requirements.txt
-jupyter notebook notebook.ipynb
+# Лабораторная №2 и следующие используют сохранённое разбиение
+pip install -r labs/lab2/requirements.txt
+jupyter notebook labs/lab2/source/notebook.ipynb
 ```
+
+Ноутбуки запускаются из своей папки `source/`: пути к данным в них относительные (`../../../data/...`).
 
 Датасет не хранится в репозитории: папки `data/` исключены в `.gitignore`. Лабораторная №1 сохраняет очищенный корпус с разметкой и разбиением train/test в `data/processed/enron_split.pkl` (корень репозитория); лабораторные 2–4 используют его, чтобы все модели сравнивались на одном тесте. Для воспроизводимости во всех работах зафиксирован `SEED = 42`.
