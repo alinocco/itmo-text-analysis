@@ -11,7 +11,7 @@
 | № | Тема | Задание | Решение | Статус |
 |:-:|------|---------|---------|:------:|
 | 1 | Низкоуровневый анализ, предобработка текста и статистическое языковое моделирование | [tasks/lab1.md](tasks/lab1.md) | [labs/lab1](labs/lab1) | 🟢 Выполнена, ожидает защиты |
-| 2 | Морфологический анализ, частеречная разметка (POS-tagging) и извлечение синтаксических структур | [tasks/lab2.md](tasks/lab2.md) | — | ⚪ Не начата |
+| 2 | Морфологический анализ, частеречная разметка (POS-tagging) и извлечение синтаксических структур | [tasks/lab2.md](tasks/lab2.md) | [labs/lab2](labs/lab2) | 🟢 Выполнена, ожидает защиты |
 | 3 | Классическое машинное обучение в NLP: векторизация, классификация, полнотекстовый поиск и тематическое моделирование | [tasks/lab3.md](tasks/lab3.md) | — | ⚪ Не начата |
 | 4 | Глубокое обучение и трансформерные архитектуры в анализе текстов | [tasks/lab4.md](tasks/lab4.md) | — | ⚪ Не начата |
 
@@ -30,6 +30,16 @@
 - [x] Генерация 5 текстов марковской цепью
 - [x] Связь с задачей: доменная лексика, перплексия POI / не-POI, ранжирование аномалий
 - [x] Прогон на реальном `emails.csv`, сверка выводов с полученными числами
+- [ ] Защита
+
+### Лабораторная №2: чек-лист
+
+- [x] POS-разметка корпуса (spaCy `en_core_web_sm`), правила токенизатора для спецтокенов
+- [x] Распределение частей речи, сравнение POI / не-POI (тест Манна–Уитни), маркеры стиля
+- [x] Разбор 10 ошибок тэггера на шуме и жаргоне деловой почты
+- [x] Деревья зависимостей для 10 предложений (SVG)
+- [x] Извлечение пар «субъект + действие» и троек SVO, фильтр шаблонных писем, топ-20 и анализ
+- [x] Rule-based разрешение анафоры, ручная проверка 40 случаев
 - [ ] Защита
 
 ## Датасет
@@ -52,15 +62,21 @@
 
 ```
 itmo-text-analysis/
-├── README.md            ← этот файл
-├── tasks/               ← формулировки заданий
-│   ├── lab1.md … lab4.md
+├── README.md                  ← этот файл
+├── tasks/                     ← формулировки заданий (lab1.md … lab4.md)
+├── data/                      ← в .gitignore
+│   ├── raw/emails.csv         ← исходный датасет (скачивает лабораторная №1)
+│   └── processed/enron_split.pkl  ← очищенный корпус + разметка POI + разбиение train/test
 └── labs/
-    └── lab1/
-        ├── notebook.ipynb   ← решение
-        ├── README.md        ← ход мыслей и выводы
+    ├── lab1/
+    │   ├── README.md          ← ход мыслей и выводы
+    │   ├── requirements.txt
+    │   └── source/notebook.ipynb
+    └── lab2/
+        ├── README.md
         ├── requirements.txt
-        └── data/            ← emails.csv (в .gitignore)
+        ├── source/notebook.ipynb
+        └── output/            ← схемы зависимостей, графики, ручная оценка анафоры
 ```
 
 ## Запуск
@@ -69,13 +85,16 @@ itmo-text-analysis/
 git clone <repo-url> && cd itmo-text-analysis
 python -m venv .venv && source .venv/bin/activate
 
-# датасет: скачать архив с Kaggle вручную или через Kaggle CLI (нужен ~/.kaggle/kaggle.json)
-pip install kaggle
-kaggle datasets download -d wcukierski/enron-email-dataset -p labs/lab1/data --unzip
+# Лабораторная №1: сама скачивает датасет через kagglehub в data/raw/
+# и сохраняет data/processed/enron_split.pkl для остальных работ
+pip install -r labs/lab1/requirements.txt
+jupyter notebook labs/lab1/source/notebook.ipynb
 
-cd labs/lab1
-pip install -r requirements.txt
-jupyter notebook notebook.ipynb
+# Лабораторная №2 и следующие используют сохранённое разбиение
+pip install -r labs/lab2/requirements.txt
+jupyter notebook labs/lab2/source/notebook.ipynb
 ```
+
+Ноутбуки запускаются из своей папки `source/`: пути к данным в них относительные (`../../../data/...`).
 
 Датасет не хранится в репозитории: папки `data/` исключены в `.gitignore`. Лабораторная №1 сохраняет очищенный корпус с разметкой и разбиением train/test в `data/processed/enron_split.pkl` (корень репозитория); лабораторные 2–4 используют его, чтобы все модели сравнивались на одном тесте. Для воспроизводимости во всех работах зафиксирован `SEED = 42`.
