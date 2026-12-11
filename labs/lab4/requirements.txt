@@ -1,0 +1,10 @@
+pandas>=3.0   # enron_split.pkl из лабораторной №1 сохранён pandas 3.x
+numpy
+scipy
+matplotlib
+scikit-learn>=1.4
+nltk>=3.8
+gensim>=4.3
+torch>=2.2    # на Mac с Apple Silicon используется MPS, на NVIDIA — CUDA, иначе CPU
+transformers>=4.40
+jupyter
